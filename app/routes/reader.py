@@ -8,11 +8,17 @@ from app.config import settings
 from app.db import get_session
 from app.ingest.rss import make_client
 from app.models import Item, Source
+from app.services.app_settings import get_default_view
 from app.services.refresh import refresh_all
 from app.web import query_items, sidebar_context, templates
 
 router = APIRouter()
 View = Literal["all", "unread"]
+
+
+def _view(session: Session, view: View | None) -> str:
+    """An explicit ?view= wins; otherwise the default chosen in Settings."""
+    return view or get_default_view(session)
 
 
 def _list_context(session: Session, view: str, source_id: int | None, offset: int = 0) -> dict:
@@ -40,7 +46,7 @@ def _mark_read(session: Session, item: Item) -> bool:
 @router.get("/", response_class=HTMLResponse)
 def index(
     request: Request,
-    view: View = "all",
+    view: View | None = None,
     source_id: int | None = None,
     item: int | None = None,
     session: Session = Depends(get_session),
@@ -50,7 +56,7 @@ def index(
         _mark_read(session, selected)
     ctx = {
         **sidebar_context(session),
-        **_list_context(session, view, source_id),
+        **_list_context(session, _view(session, view), source_id),
         "selected": selected,
         "selected_source": session.get(Source, selected.source_id) if selected else None,
     }
@@ -60,23 +66,22 @@ def index(
 @router.get("/sidebar", response_class=HTMLResponse)
 def sidebar(
     request: Request,
-    view: View = "all",
     source_id: int | None = None,
     session: Session = Depends(get_session),
 ):
-    ctx = {**sidebar_context(session), "view": view, "source_id": source_id}
+    ctx = {**sidebar_context(session), "source_id": source_id}
     return templates.TemplateResponse(request, "_sidebar.html", ctx)
 
 
 @router.get("/items", response_class=HTMLResponse)
 def item_list(
     request: Request,
-    view: View = "all",
+    view: View | None = None,
     source_id: int | None = None,
     offset: int = 0,
     session: Session = Depends(get_session),
 ):
-    ctx = _list_context(session, view, source_id, offset)
+    ctx = _list_context(session, _view(session, view), source_id, offset)
     # Pagination requests get only the extra rows; full refreshes get the whole pane.
     tpl = "_item_rows.html" if offset else "_item_list.html"
     return templates.TemplateResponse(request, tpl, ctx)

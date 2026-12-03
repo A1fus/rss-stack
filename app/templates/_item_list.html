@@ -16,8 +16,8 @@
     </div>
     <div class="list-tools">
       <div class="seg" role="group" aria-label="Filter">
-        <a href="/?{{ view_qs('all', source_id) }}" class="{{ 'on' if view == 'all' }}">All</a>
         <a href="/?{{ view_qs('unread', source_id) }}" class="{{ 'on' if view == 'unread' }}">Unread</a>
+        <a href="/?{{ view_qs('all', source_id) }}" class="{{ 'on' if view == 'all' }}">All</a>
       </div>
       {% if current_source %}
       <div class="list-actions">

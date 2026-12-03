@@ -136,3 +136,72 @@ def test_settings_page_save_and_reload(client, engine):
 
 def test_sidebar_links_to_settings(client):
     assert 'href="/settings"' in client.get("/").text
+
+
+def _seed_feed_with_one_read(engine):
+    with Session(engine) as s:
+        src = add_source(s, FEED, "A")
+        s.add(Item(source_id=src.id, external_id="u", title="Fresh post"))
+        s.add(Item(source_id=src.id, external_id="r", title="Seen post", is_read=True))
+        s.commit()
+        return src.id
+
+
+def _seg_on(html):
+    from bs4 import BeautifulSoup
+
+    seg = BeautifulSoup(html, "html.parser").select_one(".seg")
+    links = [a.get_text(strip=True) for a in seg.find_all("a")]
+    on = [a.get_text(strip=True) for a in seg.find_all("a", class_="on")]
+    return links, on
+
+
+def test_default_view_is_unread(client, engine):
+    sid = _seed_feed_with_one_read(engine)
+    links, on = _seg_on(client.get("/").text)
+    assert links == ["Unread", "All"] and on == ["Unread"]
+    html = client.get("/").text
+    assert "Fresh post" in html and "Seen post" not in html
+    assert "Seen post" in client.get(f"/?source_id={sid}&view=all").text
+
+
+def test_saved_default_view_applies_on_launch_and_feed_open(client, engine):
+    sid = _seed_feed_with_one_read(engine)
+    client.post("/settings", data={"default_view": "all"}, follow_redirects=False)
+    links, on = _seg_on(client.get("/").text)
+    assert on == ["All"]
+    assert "Seen post" in client.get(f"/?source_id={sid}").text
+    assert "Seen post" in client.get("/items").text
+    # An explicit view in the URL still wins over the default.
+    assert _seg_on(client.get("/?view=unread").text)[1] == ["Unread"]
+    assert "Seen post" not in client.get("/items?view=unread").text
+
+
+def _checked_default_view(client):
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(client.get("/settings").text, "html.parser")
+    checked = soup.select('input[name="default_view"][checked]')
+    assert len(checked) == 1
+    return checked[0]["value"]
+
+
+def test_settings_page_shows_and_saves_default_view(client, engine):
+    assert _checked_default_view(client) == "unread"
+    client.post("/settings", data={"default_view": "all"}, follow_redirects=False)
+    assert _checked_default_view(client) == "all"
+    client.post("/settings", data={}, follow_redirects=False)
+    assert _checked_default_view(client) == "unread"
+
+
+def test_sidebar_has_no_unread_link_and_gear_is_in_footer(client, engine):
+    from bs4 import BeautifulSoup
+
+    _seed_feed_with_one_read(engine)
+    soup = BeautifulSoup(client.get("/").text, "html.parser")
+    nav_names = [a.get_text(strip=True) for a in soup.select(".nav a")]
+    assert nav_names == ["All items"]
+    foot = soup.select_one("aside.sidebar > footer.sidebar-foot")
+    assert foot is not None and foot.select_one('a[href="/settings"][aria-label="Settings"] svg')
+    feed_link = soup.select_one(".source-list a.nav-link")
+    assert feed_link["href"].startswith("/?source_id=") and "view=" not in feed_link["href"]

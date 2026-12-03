@@ -67,12 +67,7 @@ def sidebar_context(session: Session) -> dict:
             .group_by(Item.source_id)
         ).all()
     )
-    active_ids = {s.id for s in sources}
-    return {
-        "sources": sources,
-        "unread_counts": counts,
-        "total_unread": sum(c for sid, c in counts.items() if sid in active_ids),
-    }
+    return {"sources": sources, "unread_counts": counts}
 
 
 def query_items(

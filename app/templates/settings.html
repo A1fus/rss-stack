@@ -11,10 +11,26 @@
     <div class="setting">
       <div class="setting-text">
         <label for="new_feeds_start_read" class="setting-title">Start new feeds as read</label>
-        <p class="note">When you add a feed, the items it already has are marked read if this is on, or unread if it's off. Only affects feeds you add after changing this.</p>
+        <p class="note">When a new feed is added, mark all existing items as 'read'. Stops the defaut view becoming
+          clogged up with old articles. Only affects feeds you add after changing this.</p>
       </div>
-      <input type="checkbox" id="new_feeds_start_read" name="new_feeds_start_read" value="1"{% if new_feeds_start_read %} checked{% endif %}>
+      <input type="checkbox" id="new_feeds_start_read" name="new_feeds_start_read" value="1" {% if new_feeds_start_read
+        %} checked{% endif %}>
     </div>
+
+    <div class="setting setting-divided" role="radiogroup" aria-labelledby="default-view-title">
+      <div class="setting-text">
+        <span id="default-view-title" class="setting-title">Default view</span>
+        <p class="note">The feed to open on app launch.</p>
+      </div>
+      <div class="radio-group">
+        <label class="radio"><input type="radio" name="default_view" value="unread" {% if default_view=='unread' %}
+            checked{% endif %}> Unread</label>
+        <label class="radio"><input type="radio" name="default_view" value="all" {% if default_view=='all' %} checked{%
+            endif %}> All</label>
+      </div>
+    </div>
+
     <div class="form-actions">
       {% if saved %}<span class="saved">Saved</span>{% endif %}
       <button class="btn" type="submit">Save</button>
