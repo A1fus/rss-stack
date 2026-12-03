@@ -18,7 +18,7 @@ def add_source(session, url=FEED, title=""):
 
 
 @respx.mock
-async def test_refresh_stores_dedupes_and_sanitizes(session):
+async def test_refresh_stores_dedupes_and_sanitises(session):
     src = add_source(session)
     respx.get(FEED).respond(200, content=fixture_bytes("rss2.xml"), headers={"ETag": '"v1"'})
     async with httpx.AsyncClient() as c:

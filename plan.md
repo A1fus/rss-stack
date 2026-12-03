@@ -5,7 +5,7 @@ Updates arrive in two places today: RSS/Atom feeds and email newsletters. The go
 reading app that treats both as equal "sources" feeding one timeline.
 
 **Feasibility:** proven pattern (Feedbin, Readwise Reader, Kill the Newsletter all do this). Both
-source types normalize into the same `Item` record; only ingestion differs.
+source types normalise into the same `Item` record; only ingestion differs.
 
 **Decisions made:**
 - **Email intake:** dedicated Gmail account (e.g. `yourname.reads@gmail.com`) read over IMAP with a
@@ -27,7 +27,7 @@ source types normalize into the same `Item` record; only ingestion differs.
 | Feed discovery | `beautifulsoup4` (find `<link rel="alternate">` from a site URL) |
 | IMAP | `imapclient` |
 | Email parsing | stdlib `email` with `policy.default` |
-| HTML sanitizing | `nh3` + custom tracking-pixel stripping |
+| HTML sanitising | `nh3` + custom tracking-pixel stripping |
 | Secrets | `keyring` (macOS Keychain) for the Gmail App Password; `.env` fallback |
 | Tests | `pytest`, `respx` (mock httpx) |
 
@@ -41,12 +41,12 @@ rss-stack/
     db.py              # engine, session, FTS5 setup
     models.py          # Source, Item, Folder, MailSyncState
     ingest/
-      base.py          # Ingestor protocol: async fetch() -> list[NormalizedItem]
+      base.py          # Ingestor protocol: async fetch() -> list[NormalisedItem]
       rss.py           # feed fetch + parse + conditional GET
       discovery.py     # site URL -> feed URL
       imap_gmail.py    # IMAP intake (INBOX + [Gmail]/Spam)
-      email_parse.py   # MIME -> NormalizedItem, sender grouping
-      sanitize.py      # nh3 allowlist, strip trackers/1x1 imgs, rewrite links
+      email_parse.py   # MIME -> NormalisedItem, sender grouping
+      sanitise.py      # nh3 allowlist, strip trackers/1x1 imgs, rewrite links
     services/
       refresh.py       # runs all ingestors, upserts items, returns summary
       opml.py          # import/export
@@ -80,7 +80,7 @@ rss-stack/
 3. **New senders queue**: mail from an unknown sender creates a `pending` Source. It shows under
    "New senders" so you can approve, mute, or file it. Subscription-confirmation emails are visible
    and clickable here.
-4. **Rendering**: sanitize all HTML (feeds and email). Strip tracking pixels and remote images can be
+4. **Rendering**: sanitise all HTML (feeds and email). Strip tracking pixels and remote images can be
    toggled off. Render newsletter bodies in a sandboxed `<iframe srcdoc sandbox>` so their styling
    doesn't break the app layout and scripts can't run. Links open in a new tab.
 5. **Refresh**: `POST /refresh` runs RSS fetches concurrently (`asyncio.gather` with a semaphore)
@@ -95,7 +95,7 @@ rss-stack/
 1. **Skeleton + RSS**: project setup, models, add a feed, refresh, timeline + reader view.
 2. **Gmail intake**: settings page (save App Password to keyring, "Test connection"), IMAP fetch,
    MIME parsing, sender grouping, new-senders queue.
-3. **Reading quality**: sanitizer, iframe rendering, read/star, folders, FTS search, OPML import/export.
+3. **Reading quality**: sanitiser, iframe rendering, read/star, folders, FTS search, OPML import/export.
 4. **Polish**: keyboard shortcuts, unsubscribe, error display, empty states.
 
 **Later (out of scope now):** deploy to a host, background scheduler (APScheduler), domain +
@@ -110,7 +110,7 @@ Cloudflare Email Worker webhook ingestor, PWA install for mobile, auth.
 ## Verification
 - **Unit tests** (`uv run pytest`): RSS parsing against fixture feeds (RSS 2.0, Atom, JSON Feed),
   conditional-GET handling (mocked with respx), `.eml` fixtures → correct title/author/sender_key,
-  sanitizer removes `<script>`, tracking pixels, and `on*` attributes, dedupe on re-ingest.
+  sanitiser removes `<script>`, tracking pixels, and `on*` attributes, dedupe on re-ingest.
 - **IMAP**: test the ingestor against a fake IMAP client object; then a manual end-to-end run.
 - **End-to-end manual**: `uv run fastapi dev app/main.py` → open http://127.0.0.1:8000 → add 2–3
   feeds → subscribe the Gmail address to a newsletter → click Refresh → confirm the confirmation

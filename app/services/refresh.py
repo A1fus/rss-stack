@@ -8,9 +8,9 @@ import httpx
 from sqlmodel import Session, select
 
 from app.config import settings
-from app.ingest.base import FetchResult, NormalizedItem
+from app.ingest.base import FetchResult, NormalisedItem
 from app.ingest.rss import fetch_feed
-from app.ingest.sanitize import html_to_text, sanitize_html
+from app.ingest.sanitise import html_to_text, sanitise_html
 from app.models import Item, Source, SourceKind, SourceStatus, utcnow
 from app.services.app_settings import NEW_FEEDS_START_READ, get_bool
 
@@ -22,7 +22,7 @@ class RefreshSummary:
     failures: list[tuple[str, str]] = field(default_factory=list)
 
 
-def store_items(session: Session, source: Source, items: list[NormalizedItem]) -> int:
+def store_items(session: Session, source: Source, items: list[NormalisedItem]) -> int:
     """Insert items not already stored for this source. Returns count inserted."""
     if not items:
         return 0
@@ -42,7 +42,7 @@ def store_items(session: Session, source: Source, items: list[NormalizedItem]) -
         if it.external_id in existing:
             continue
         existing.add(it.external_id)
-        clean = sanitize_html(it.content_html)
+        clean = sanitise_html(it.content_html)
         session.add(
             Item(
                 source_id=source.id,

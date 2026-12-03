@@ -4,7 +4,7 @@ from fastapi.responses import HTMLResponse, Response
 from sqlmodel import Session, delete, select, update
 
 from app.db import get_session
-from app.ingest.discovery import DiscoveredFeed, discover_feeds, normalize_url
+from app.ingest.discovery import DiscoveredFeed, discover_feeds, normalise_url
 from app.ingest.rss import make_client
 from app.models import Item, Source, SourceKind
 from app.services.refresh import refresh_source
@@ -32,7 +32,7 @@ async def add_source(
 ):
     if not url.strip():
         return _message(request, "Enter a website or feed URL.")
-    url = normalize_url(url)
+    url = normalise_url(url)
 
     async with make_client() as client:
         if direct:

@@ -12,7 +12,7 @@ import httpx
 import truststore
 
 from app.config import settings
-from app.ingest.base import FetchResult, NormalizedItem
+from app.ingest.base import FetchResult, NormalisedItem
 from app.models import utcnow
 
 
@@ -63,7 +63,7 @@ def parse_feed(content: bytes, base_url: str = "") -> FetchResult:
     if d.bozo and not d.entries and not d.feed.get("title"):
         raise FeedError(f"Not a valid feed: {d.get('bozo_exception', 'unknown error')}")
 
-    items = [_normalize_entry(e) for e in d.entries]
+    items = [_normalise_entry(e) for e in d.entries]
     return FetchResult(
         items=items,
         title=(d.feed.get("title") or "").strip() or None,
@@ -71,7 +71,7 @@ def parse_feed(content: bytes, base_url: str = "") -> FetchResult:
     )
 
 
-def _normalize_entry(e) -> NormalizedItem:
+def _normalise_entry(e) -> NormalisedItem:
     content = ""
     if e.get("content"):
         html_parts = [c for c in e.content if "html" in c.get("type", "")]
@@ -84,7 +84,7 @@ def _normalize_entry(e) -> NormalizedItem:
     published = _struct_to_dt(e.get("published_parsed") or e.get("updated_parsed"))
     external_id = e.get("id") or link or _hash(title, content)
 
-    return NormalizedItem(
+    return NormalisedItem(
         external_id=external_id,
         title=title or "(untitled)",
         published_at=published or utcnow(),
@@ -111,7 +111,7 @@ def _parse_json_feed(content: bytes) -> FetchResult:
         authors = it.get("authors") or ([it["author"]] if it.get("author") else [])
         title = (it.get("title") or "").strip()
         items.append(
-            NormalizedItem(
+            NormalisedItem(
                 external_id=str(it.get("id") or it.get("url") or _hash(title, body)),
                 title=title or "(untitled)",
                 published_at=_iso_to_dt(it.get("date_published") or it.get("date_modified"))
@@ -127,7 +127,7 @@ def _parse_json_feed(content: bytes) -> FetchResult:
 def _struct_to_dt(t: struct_time | None) -> datetime | None:
     if not t:
         return None
-    return datetime(*t[:6], tzinfo=UTC)  # feedparser normalizes to UTC
+    return datetime(*t[:6], tzinfo=UTC)  # feedparser normalises to UTC
 
 
 def _iso_to_dt(value: str | None) -> datetime | None:

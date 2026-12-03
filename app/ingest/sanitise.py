@@ -1,4 +1,4 @@
-"""HTML sanitizing for untrusted feed/email content."""
+"""HTML sanitising for untrusted feed/email content."""
 
 import nh3
 from bs4 import BeautifulSoup
@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 _ALLOWED_SCHEMES = {"http", "https", "mailto"}
 
 
-def sanitize_html(html: str) -> str:
+def sanitise_html(html: str) -> str:
     if not html:
         return ""
     return nh3.clean(

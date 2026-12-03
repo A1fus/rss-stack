@@ -26,7 +26,7 @@ class DiscoveredFeed:
     title: str | None = None
 
 
-def normalize_url(url: str) -> str:
+def normalise_url(url: str) -> str:
     url = url.strip()
     if not urlparse(url).scheme:
         url = "https://" + url
@@ -44,7 +44,7 @@ def _try_parse(content: bytes, url: str) -> DiscoveredFeed | None:
 
 
 async def discover_feeds(client: httpx.AsyncClient, url: str) -> list[DiscoveredFeed]:
-    url = normalize_url(url)
+    url = normalise_url(url)
     resp = await client.get(url)
     resp.raise_for_status()
     final_url = str(resp.url)

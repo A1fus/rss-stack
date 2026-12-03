@@ -5,7 +5,7 @@ from datetime import datetime
 
 
 @dataclass
-class NormalizedItem:
+class NormalisedItem:
     external_id: str
     title: str
     published_at: datetime  # tz-aware UTC
@@ -16,7 +16,7 @@ class NormalizedItem:
 
 @dataclass
 class FetchResult:
-    items: list[NormalizedItem] = field(default_factory=list)
+    items: list[NormalisedItem] = field(default_factory=list)
     title: str | None = None
     site_url: str | None = None
     etag: str | None = None

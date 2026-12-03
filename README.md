@@ -21,7 +21,7 @@ uv run pytest
 ## Layout
 ```
 app/
-  ingest/      rss.py (fetch/parse), discovery.py, sanitize.py, base.py (NormalizedItem)
+  ingest/      rss.py (fetch/parse), discovery.py, sanitise.py, base.py (NormalisedItem)
   services/    refresh.py (fetch all, dedupe, store)
   routes/      reader.py (timeline, reader, refresh), sources.py (add/delete)
   templates/   Jinja + htmx partials
