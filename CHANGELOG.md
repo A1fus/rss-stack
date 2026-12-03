@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Fixed
+- Converted spelling to British English across the code and documentation
+
+### Misc.
+- Tidied up the README
+- Added a changelog
+- Added a contributing guide
+
+## [0.1.0] - 2026-12-03
+
+### Added
+- Initial release of a functional RSS/Atom reader (milestone 1)
+- A "mark all as read" button and setting
+
+[Unreleased]: https://github.com/A1fus/rss-stack/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/A1fus/rss-stack/releases/tag/v0.1.0
