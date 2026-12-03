@@ -1,0 +1,19 @@
+{% for item, source in rows %}
+<a id="row-{{ item.id }}"
+   class="row{% if item.is_read %} read{% endif %}{% if selected and selected.id == item.id %} selected{% endif %}"
+   href="/?{{ view_qs(view, source_id, item=item.id) }}"
+   hx-get="/items/{{ item.id }}" hx-target="#reader" hx-swap="innerHTML"
+   hx-push-url="/?{{ view_qs(view, source_id, item=item.id) }}">
+  <div class="row-top">
+    <span class="row-source">{{ source.title }}</span>
+    <time datetime="{{ item.published_at.isoformat() }}">{{ item.published_at | reltime }}</time>
+  </div>
+  <div class="row-title">{{ item.title }}</div>
+  {% if item.summary %}<div class="row-summary">{{ item.summary }}</div>{% endif %}
+</a>
+{% endfor %}
+{% if has_more %}
+<button class="btn subtle load-more"
+        hx-get="/items?{{ view_qs(view, source_id, offset=next_offset) }}"
+        hx-target="this" hx-swap="outerHTML">Load more</button>
+{% endif %}

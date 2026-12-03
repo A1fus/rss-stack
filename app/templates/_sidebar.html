@@ -1,0 +1,42 @@
+<aside id="sidebar" class="sidebar"
+       hx-get="/sidebar?{{ view_qs(view, source_id) }}"
+       hx-trigger="countsChanged from:body, itemsChanged from:body"
+       hx-swap="outerHTML"
+       hx-disinherit="*">
+  <div class="sidebar-head">
+    <span class="brand">Reader</span>
+    <button class="btn" hx-post="/refresh" hx-target="#toast" hx-swap="innerHTML" hx-disabled-elt="this">
+      <span class="label">Refresh</span><span class="busy">Refreshing…</span>
+    </button>
+  </div>
+
+  <nav class="nav">
+    <a href="/?view=all" class="nav-link{% if not source_id and view == 'all' %} active{% endif %}">
+      <span class="name">All items</span>
+    </a>
+    <a href="/?view=unread" class="nav-link{% if not source_id and view == 'unread' %} active{% endif %}">
+      <span class="name">Unread</span><span class="count">{{ total_unread or '' }}</span>
+    </a>
+  </nav>
+
+  <h3 class="nav-title">Feeds</h3>
+  <ul class="source-list">
+    {% for s in sources %}
+    <li>
+      <a href="/?{{ view_qs(view, s.id) }}" class="nav-link{% if source_id == s.id %} active{% endif %}" title="{{ s.feed_url }}">
+        <span class="name">{{ s.title or (s.feed_url | host) }}</span>
+        {% if s.last_error %}<span class="err" title="{{ s.last_error }}">!</span>{% endif %}
+        <span class="count">{{ unread_counts.get(s.id) or '' }}</span>
+      </a>
+    </li>
+    {% else %}
+    <li class="empty-note">No feeds yet. Add one below.</li>
+    {% endfor %}
+  </ul>
+
+  <form class="add-form" hx-post="/sources" hx-target="#add-result" hx-swap="innerHTML" hx-disabled-elt="find button">
+    <input name="url" type="text" placeholder="Website or feed URL" required autocomplete="off" spellcheck="false">
+    <button class="btn"><span class="label">Add</span><span class="busy">…</span></button>
+  </form>
+  <div id="add-result"></div>
+</aside>

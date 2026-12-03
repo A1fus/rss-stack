@@ -1,0 +1,98 @@
+import pytest
+import respx
+from fastapi.testclient import TestClient
+from sqlmodel import Session, select
+
+from app.db import get_session
+from app.main import app
+from app.models import Item, Source
+from tests.conftest import fixture_bytes
+
+FEED = "https://example.com/feed"
+
+
+@pytest.fixture
+def client(engine):
+    def override():
+        with Session(engine) as s:
+            yield s
+
+    app.dependency_overrides[get_session] = override
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+def test_empty_index(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "No feeds yet" in r.text
+
+
+def test_add_feed_then_read(client, engine):
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get(FEED).respond(200, content=fixture_bytes("rss2.xml"), headers={"content-type": "application/rss+xml"})
+        r = client.post("/sources", data={"url": FEED})
+    assert r.status_code == 204
+    with Session(engine) as s:
+        src = s.exec(select(Source)).one()
+        assert r.headers["HX-Redirect"] == f"/?source_id={src.id}"
+        item = s.exec(select(Item).where(Item.title == "Second post")).one()
+
+    page = client.get(f"/?source_id={src.id}")
+    assert "Example Blog" in page.text and "Second post" in page.text
+
+    r = client.get(f"/items/{item.id}")
+    assert r.status_code == 200 and "Hello" in r.text
+    assert r.headers.get("HX-Trigger") == "countsChanged"
+    with Session(engine) as s:
+        assert s.get(Item, item.id).is_read
+
+    unread = client.get("/items?view=unread")
+    assert "First post" in unread.text and "Second post" not in unread.text
+
+
+def test_add_feed_no_feed_found(client):
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://nofeed.example/").respond(200, content=b"<html></html>", headers={"content-type": "text/html"})
+        mock.route(host="nofeed.example").respond(404)
+        r = client.post("/sources", data={"url": "https://nofeed.example/"})
+    assert "No feed found" in r.text
+
+
+def test_delete_source(client, engine):
+    with Session(engine) as s:
+        src = Source(feed_url=FEED, title="X")
+        s.add(src)
+        s.commit()
+        s.add(Item(source_id=src.id, external_id="a", title="t"))
+        s.commit()
+        sid = src.id
+    r = client.post(f"/sources/{sid}/delete")
+    assert r.status_code == 204
+    with Session(engine) as s:
+        assert s.get(Source, sid) is None
+        assert s.exec(select(Item)).all() == []
+
+
+def test_htmx_swaps_do_not_inherit_container_outerhtml(client, engine):
+    """Regression: rows/buttons inherited hx-swap="outerHTML" from their pane and
+    destroyed their targets (#reader, #toast, #add-result) on first use."""
+    from bs4 import BeautifulSoup
+
+    with Session(engine) as s:
+        src = Source(feed_url=FEED, title="X")
+        s.add(src)
+        s.commit()
+        s.add(Item(source_id=src.id, external_id="a", title="t"))
+        s.commit()
+
+    soup = BeautifulSoup(client.get("/").text, "html.parser")
+    for pane_id in ("sidebar", "item-list"):
+        pane = soup.find(id=pane_id)
+        assert pane["hx-swap"] == "outerHTML"
+        assert pane["hx-disinherit"] == "*"
+    row = soup.select_one(".row")
+    assert row["hx-target"] == "#reader" and row["hx-swap"] == "innerHTML"
+    assert soup.select_one('[hx-post="/refresh"]')["hx-swap"] == "innerHTML"
+    assert soup.select_one('form[hx-post="/sources"]')["hx-swap"] == "innerHTML"

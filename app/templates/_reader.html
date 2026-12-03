@@ -1,0 +1,16 @@
+{% if selected %}
+<article class="article">
+  <header>
+    <div class="article-source">{{ selected_source.title }}</div>
+    <h1>{% if selected.url %}<a href="{{ selected.url }}" target="_blank" rel="noopener noreferrer">{{ selected.title }}</a>{% else %}{{ selected.title }}{% endif %}</h1>
+    <div class="meta">
+      {% if selected.author %}<span>{{ selected.author }}</span>{% endif %}
+      <time datetime="{{ selected.published_at.isoformat() }}">{{ selected.published_at | localtime }}</time>
+      {% if selected.url %}<a href="{{ selected.url }}" target="_blank" rel="noopener noreferrer">Open original ↗</a>{% endif %}
+    </div>
+  </header>
+  <div class="content">{{ selected.content_html | safe }}</div>
+</article>
+{% else %}
+<div class="placeholder">Select an item to read it.</div>
+{% endif %}

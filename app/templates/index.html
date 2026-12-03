@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{% if selected %}{{ selected.title }} · {% endif %}Reader{% endblock %}
+{% block body %}
+<div class="app">
+  {% include "_sidebar.html" %}
+  {% include "_item_list.html" %}
+  <main id="reader" class="reader">{% include "_reader.html" %}</main>
+</div>
+<div id="toast" class="toast" aria-live="polite"></div>
+{% endblock %}

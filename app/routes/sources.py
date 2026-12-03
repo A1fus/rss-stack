@@ -1,0 +1,79 @@
+import httpx
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, Response
+from sqlmodel import Session, delete, select
+
+from app.db import get_session
+from app.ingest.discovery import DiscoveredFeed, discover_feeds, normalize_url
+from app.ingest.rss import make_client
+from app.models import Item, Source, SourceKind
+from app.services.refresh import refresh_source
+from app.web import templates
+
+router = APIRouter(prefix="/sources")
+
+
+def _redirect(url: str) -> Response:
+    return Response(status_code=204, headers={"HX-Redirect": url})
+
+
+def _message(request: Request, text: str, error: bool = True) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "_add_result.html", {"message": text, "error": error, "candidates": []}
+    )
+
+
+@router.post("", response_class=HTMLResponse)
+async def add_source(
+    request: Request,
+    url: str = Form(...),
+    direct: bool = Form(False),
+    session: Session = Depends(get_session),
+):
+    if not url.strip():
+        return _message(request, "Enter a website or feed URL.")
+    url = normalize_url(url)
+
+    async with make_client() as client:
+        if direct:
+            candidates = [DiscoveredFeed(url=url)]
+        else:
+            try:
+                candidates = await discover_feeds(client, url)
+            except httpx.HTTPStatusError as exc:
+                return _message(request, f"Couldn't load that page (HTTP {exc.response.status_code}).")
+            except httpx.HTTPError:
+                return _message(request, "Couldn't reach that URL.")
+
+        if not candidates:
+            return _message(request, "No feed found at that URL.")
+        if len(candidates) > 1:
+            return templates.TemplateResponse(
+                request, "_add_result.html", {"candidates": candidates, "message": None}
+            )
+
+        feed = candidates[0]
+        existing = session.exec(select(Source).where(Source.feed_url == feed.url)).first()
+        if existing:
+            return _redirect(f"/?source_id={existing.id}")
+
+        # Title comes from the feed itself; the <link title> is only a fallback.
+        source = Source(kind=SourceKind.rss, feed_url=feed.url)
+        session.add(source)
+        session.commit()
+        session.refresh(source)
+        await refresh_source(session, source, client, fallback_title=(feed.title or "").strip() or None)
+
+    # Any first-fetch error is shown in the source header after redirect.
+    return _redirect(f"/?source_id={source.id}")
+
+
+@router.post("/{source_id}/delete")
+def delete_source(source_id: int, session: Session = Depends(get_session)):
+    source = session.get(Source, source_id)
+    if not source:
+        raise HTTPException(404, "Source not found")
+    session.exec(delete(Item).where(Item.source_id == source_id))
+    session.delete(source)
+    session.commit()
+    return _redirect("/")

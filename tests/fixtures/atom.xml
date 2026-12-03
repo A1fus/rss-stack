@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom Site</title>
+  <link href="https://atom.example/" rel="alternate"/>
+  <id>urn:uuid:feed</id>
+  <updated>2025-12-02T12:00:00Z</updated>
+  <entry>
+    <title>Atom entry</title>
+    <link href="/posts/1" rel="alternate"/>
+    <id>urn:uuid:entry-1</id>
+    <updated>2025-12-02T12:00:00Z</updated>
+    <author><name>Sam</name></author>
+    <summary>short</summary>
+    <content type="html">&lt;p&gt;Full &lt;a href="/rel"&gt;content&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+</feed>

@@ -1,0 +1,8 @@
+<div class="toast-msg{% if summary.failures %} warn{% endif %}">
+  {% if summary.sources_checked == 0 %}
+    No feeds to refresh yet.
+  {% else %}
+    {{ summary.new_items }} new item{{ '' if summary.new_items == 1 else 's' }}
+    from {{ summary.sources_checked }} feed{{ '' if summary.sources_checked == 1 else 's' }}{% if summary.failures %} · {{ summary.failures | length }} failed{% endif %}
+  {% endif %}
+</div>

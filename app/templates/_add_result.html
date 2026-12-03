@@ -1,0 +1,15 @@
+{% if message %}<p class="{{ 'error' if error else 'note' }}">{{ message }}</p>{% endif %}
+{% if candidates %}
+<p class="note">Several feeds found. Pick one:</p>
+<ul class="candidates">
+  {% for c in candidates %}
+  <li>
+    <form hx-post="/sources" hx-target="#add-result" hx-swap="innerHTML">
+      <input type="hidden" name="url" value="{{ c.url }}">
+      <input type="hidden" name="direct" value="true">
+      <button class="btn subtle" title="{{ c.url }}">{{ c.title or c.url }}</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

@@ -1,0 +1,35 @@
+<section id="item-list" class="list"
+         hx-get="/items?{{ view_qs(view, source_id) }}"
+         hx-trigger="itemsChanged from:body"
+         hx-swap="outerHTML"
+         hx-disinherit="*">
+  <header class="list-head">
+    <div class="list-title">
+      <h2>{% if current_source %}{{ current_source.title }}{% elif view == 'unread' %}Unread{% else %}All items{% endif %}</h2>
+      {% if current_source %}
+      <div class="meta">
+        {% if current_source.site_url %}<a href="{{ current_source.site_url }}" target="_blank" rel="noopener noreferrer">{{ current_source.site_url | host }}</a>{% endif %}
+        {% if current_source.last_fetched_at %}<span>Checked {{ current_source.last_fetched_at | localtime('%b %-d, %H:%M') }}</span>{% endif %}
+      </div>
+      {% if current_source.last_error %}<div class="error">Last fetch failed: {{ current_source.last_error }}</div>{% endif %}
+      {% endif %}
+    </div>
+    <div class="list-tools">
+      <div class="seg" role="group" aria-label="Filter">
+        <a href="/?{{ view_qs('all', source_id) }}" class="{{ 'on' if view == 'all' }}">All</a>
+        <a href="/?{{ view_qs('unread', source_id) }}" class="{{ 'on' if view == 'unread' }}">Unread</a>
+      </div>
+      {% if current_source %}
+      <button class="btn subtle danger"
+              hx-post="/sources/{{ current_source.id }}/delete"
+              hx-confirm="Unsubscribe from “{{ current_source.title }}”? Its items will be deleted.">Unsubscribe</button>
+      {% endif %}
+    </div>
+  </header>
+  <div class="rows">
+    {% include "_item_rows.html" %}
+    {% if not rows %}
+    <p class="empty-note pad">{% if view == 'unread' %}All caught up.{% else %}Nothing here yet. Add a feed, then hit Refresh.{% endif %}</p>
+    {% endif %}
+  </div>
+</section>

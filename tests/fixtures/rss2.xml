@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Example Blog</title>
+  <link>https://example.com/</link>
+  <description>An example</description>
+  <item>
+    <title>Second post</title>
+    <link>https://example.com/second</link>
+    <guid>https://example.com/?p=2</guid>
+    <pubDate>Tue, 02 Dec 2025 10:00:00 +0100</pubDate>
+    <description><![CDATA[<p>Hello <b>world</b></p><script>alert(1)</script><img src="x.png" onerror="alert(2)">]]></description>
+    <author>jane@example.com (Jane)</author>
+  </item>
+  <item>
+    <title>First post</title>
+    <link>https://example.com/first</link>
+    <pubDate>Mon, 01 Dec 2025 09:00:00 GMT</pubDate>
+    <description>Plain first post</description>
+  </item>
+</channel>
+</rss>
