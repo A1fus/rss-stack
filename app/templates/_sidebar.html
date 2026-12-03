@@ -17,6 +17,9 @@
     <a href="/?view=unread" class="nav-link{% if not source_id and view == 'unread' %} active{% endif %}">
       <span class="name">Unread</span><span class="count">{{ total_unread or '' }}</span>
     </a>
+    <a href="/settings" class="nav-link">
+      <span class="name">Settings</span>
+    </a>
   </nav>
 
   <h3 class="nav-title">Feeds</h3>

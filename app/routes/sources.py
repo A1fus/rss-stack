@@ -1,7 +1,7 @@
 import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
-from sqlmodel import Session, delete, select
+from sqlmodel import Session, delete, select, update
 
 from app.db import get_session
 from app.ingest.discovery import DiscoveredFeed, discover_feeds, normalize_url
@@ -66,6 +66,17 @@ async def add_source(
 
     # Any first-fetch error is shown in the source header after redirect.
     return _redirect(f"/?source_id={source.id}")
+
+
+@router.post("/{source_id}/mark-read")
+def mark_source_read(source_id: int, session: Session = Depends(get_session)):
+    if not session.get(Source, source_id):
+        raise HTTPException(404, "Source not found")
+    session.exec(
+        update(Item).where(Item.source_id == source_id, Item.is_read == False).values(is_read=True)  # noqa: E712
+    )
+    session.commit()
+    return Response(status_code=204, headers={"HX-Trigger": "countsChanged, itemsChanged"})
 
 
 @router.post("/{source_id}/delete")

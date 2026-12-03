@@ -20,9 +20,12 @@
         <a href="/?{{ view_qs('unread', source_id) }}" class="{{ 'on' if view == 'unread' }}">Unread</a>
       </div>
       {% if current_source %}
-      <button class="btn subtle danger"
-              hx-post="/sources/{{ current_source.id }}/delete"
-              hx-confirm="Unsubscribe from “{{ current_source.title }}”? Its items will be deleted.">Unsubscribe</button>
+      <div class="list-actions">
+        <button class="btn subtle" hx-post="/sources/{{ current_source.id }}/mark-read" hx-disabled-elt="this">Mark all as read</button>
+        <button class="btn subtle danger"
+                hx-post="/sources/{{ current_source.id }}/delete"
+                hx-confirm="Unsubscribe from “{{ current_source.title }}”? Its items will be deleted.">Unsubscribe</button>
+      </div>
       {% endif %}
     </div>
   </header>

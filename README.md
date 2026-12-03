@@ -20,6 +20,9 @@ Data lives in `./data/reader.db` (override with `READER_DATA_DIR`).
 - **Refresh**: fetches all feeds (in parallel, with ETag/Last-Modified caching).
   Updates only happen when you click it.
 - **Read**: opening an item marks it read. Filter All / Unread globally or per feed.
+- **Mark all as read**: button in a feed's header marks every item in that feed as read.
+- **Settings**: "Start new feeds as read" decides whether the items a feed has when you first
+  add it are marked read or unread. Later items are always unread.
 - **Unsubscribe**: open a feed and use the button in the list header.
 
 ## Tests

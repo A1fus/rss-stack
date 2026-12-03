@@ -40,6 +40,13 @@ class Source(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow)
 
 
+class AppSetting(SQLModel, table=True):
+    """Single-user app preferences as key/value strings (see services/app_settings.py)."""
+
+    key: str = Field(primary_key=True)
+    value: str = ""
+
+
 class Item(SQLModel, table=True):
     __table_args__ = (UniqueConstraint("source_id", "external_id"),)
 

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Settings · Reader{% endblock %}
+{% block body %}
+<div class="page">
+  <header class="page-head">
+    <a href="/" class="back">← Reader</a>
+    <h1>Settings</h1>
+  </header>
+
+  <form method="post" action="/settings" class="setting-card">
+    <div class="setting">
+      <div class="setting-text">
+        <label for="new_feeds_start_read" class="setting-title">Start new feeds as read</label>
+        <p class="note">When you add a feed, the items it already has are marked read if this is on, or unread if it's off. Only affects feeds you add after changing this.</p>
+      </div>
+      <input type="checkbox" id="new_feeds_start_read" name="new_feeds_start_read" value="1"{% if new_feeds_start_read %} checked{% endif %}>
+    </div>
+    <div class="form-actions">
+      {% if saved %}<span class="saved">Saved</span>{% endif %}
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

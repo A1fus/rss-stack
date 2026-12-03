@@ -12,6 +12,7 @@ from app.ingest.base import FetchResult, NormalizedItem
 from app.ingest.rss import fetch_feed
 from app.ingest.sanitize import html_to_text, sanitize_html
 from app.models import Item, Source, SourceKind, SourceStatus, utcnow
+from app.services.app_settings import NEW_FEEDS_START_READ, get_bool
 
 
 @dataclass
@@ -25,6 +26,9 @@ def store_items(session: Session, source: Source, items: list[NormalizedItem]) -
     """Insert items not already stored for this source. Returns count inserted."""
     if not items:
         return 0
+    # A feed with nothing stored yet is being loaded for the first time.
+    initial = session.exec(select(Item.id).where(Item.source_id == source.id).limit(1)).first() is None
+    start_read = initial and get_bool(session, NEW_FEEDS_START_READ)
     ids = [i.external_id for i in items]
     existing = set(
         session.exec(
@@ -49,6 +53,7 @@ def store_items(session: Session, source: Source, items: list[NormalizedItem]) -
                 published_at=it.published_at,
                 content_html=clean,
                 summary=html_to_text(clean),
+                is_read=start_read,
             )
         )
         added += 1
