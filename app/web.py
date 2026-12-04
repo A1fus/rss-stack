@@ -9,7 +9,7 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from app.config import settings
-from app.models import Item, Source, SourceStatus, utcnow
+from app.models import Item, Source, SourceKind, SourceStatus, utcnow
 
 BASE_DIR = Path(__file__).parent
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
@@ -60,6 +60,9 @@ def sidebar_context(session: Session) -> dict:
     sources = session.exec(
         select(Source).where(Source.status == SourceStatus.active).order_by(func.lower(Source.title))
     ).all()
+    pending = session.exec(
+        select(func.count()).select_from(Source).where(Source.status == SourceStatus.pending)
+    ).one()
     counts = dict(
         session.exec(
             select(Item.source_id, func.count())
@@ -67,7 +70,13 @@ def sidebar_context(session: Session) -> dict:
             .group_by(col(Item.source_id))
         ).all()
     )
-    return {"sources": sources, "unread_counts": counts}
+    return {
+        "sources": sources,
+        "feeds": [s for s in sources if s.kind == SourceKind.rss],
+        "newsletters": [s for s in sources if s.kind == SourceKind.email],
+        "pending_count": pending,
+        "unread_counts": counts,
+    }
 
 
 def query_items(

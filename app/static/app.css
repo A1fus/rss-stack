@@ -143,3 +143,16 @@ a { color: var(--accent); }
 .radio-group { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex-shrink: 0; margin-top: 2px; }
 .radio { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .radio input { accent-color: var(--accent); margin: 0; }
+
+/* Gmail settings and senders queue (milestone 2) */
+.field { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+.field label { font-weight: 600; }
+.field input { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+.section-title { margin: 0 0 4px; font-size: 15px; }
+.sender-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sender-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sender-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sender-info .latest { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sender-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.sender-actions form { margin: 0; }
+.section-gap { margin-top: 24px; }

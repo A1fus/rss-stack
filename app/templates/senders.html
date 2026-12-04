@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}New senders · Reader{% endblock %}
+{% block body %}
+<div class="page">
+  <header class="page-head">
+    <a href="/" class="back">← Reader</a>
+    <h1>New senders</h1>
+  </header>
+
+  <section class="setting-card" aria-labelledby="pending-title">
+    <h2 id="pending-title" class="section-title">Waiting for approval</h2>
+    <p class="note">Newsletters from people you haven't approved yet. Their mail is kept, but hidden until you approve it.</p>
+    <ul class="sender-list" style="margin-top: 12px">
+      {% for row in pending %}
+      {% set s = row.source %}
+      <li class="sender-row">
+        <div class="sender-info">
+          <strong>{{ s.title }}</strong>
+          <span class="note latest">{{ row.latest.title if row.latest else 'No messages' }}</span>
+          <span class="note">{{ row.count }} message{{ '' if row.count == 1 else 's' }}</span>
+        </div>
+        <div class="sender-actions">
+          <form method="post" action="/senders/{{ s.id }}/mute"><button class="btn subtle" type="submit">Mute</button></form>
+          <form method="post" action="/senders/{{ s.id }}/approve"><button class="btn" type="submit">Approve</button></form>
+        </div>
+      </li>
+      {% else %}
+      <li class="empty-note">No new senders.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if muted %}
+  <section class="setting-card section-gap" aria-labelledby="muted-title">
+    <h2 id="muted-title" class="section-title">Muted</h2>
+    <p class="note">Hidden from the timeline. Their mail is still stored, so unmuting shows it again.</p>
+    <ul class="sender-list" style="margin-top: 12px">
+      {% for row in muted %}
+      {% set s = row.source %}
+      <li class="sender-row">
+        <div class="sender-info">
+          <strong>{{ s.title }}</strong>
+          <span class="note">{{ row.count }} message{{ '' if row.count == 1 else 's' }}</span>
+        </div>
+        <div class="sender-actions">
+          <form method="post" action="/senders/{{ s.id }}/unmute"><button class="btn" type="submit">Unmute</button></form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

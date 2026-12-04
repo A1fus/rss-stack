@@ -116,7 +116,7 @@ def test_page_load_triggers_refresh_but_boosted_navigation_does_not(client, engi
         s.add(Source(feed_url=FEED, title="X"))
         s.commit()
 
-    assert 'hx-post="/refresh" hx-trigger="load"' in client.get("/").text
+    assert 'hx-post="/refresh?mail=0" hx-trigger="load"' in client.get("/").text
     assert 'hx-trigger="load"' not in client.get("/", headers={"HX-Request": "true"}).text
 
 

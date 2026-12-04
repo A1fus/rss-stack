@@ -32,9 +32,44 @@
     </div>
 
     <div class="form-actions">
-      {% if saved %}<span class="saved">Saved</span>{% endif %}
+      {% if saved == '1' %}<span class="saved">Saved</span>{% endif %}
       <button class="btn" type="submit">Save</button>
     </div>
   </form>
+
+  <section class="setting-card section-gap" aria-labelledby="gmail-title">
+    <h2 id="gmail-title" class="section-title">Gmail newsletters</h2>
+    <p class="note">Newsletters can be sent to a dedicated Gmail account and read over IMAP. Use an
+      <strong>App Password</strong> (Google Account → Security → 2-Step Verification → App passwords), and check that
+      IMAP is turned on in Gmail's settings.
+    </p>
+
+    <form method="post" action="/settings/gmail" id="gmail-form">
+      <div class="field">
+        <label for="gmail_address">Gmail address</label>
+        <input type="email" id="gmail_address" name="address" value="{{ gmail_address }}" required autocomplete="off"
+          spellcheck="false" placeholder="you.reads@gmail.com">
+      </div>
+      <div class="field">
+        <label for="gmail_password">App Password</label>
+        <input type="password" id="gmail_password" name="password" autocomplete="new-password"
+          placeholder="{{ 'Saved. Leave blank to keep it.' if gmail_password_source else 'xxxx xxxx xxxx xxxx' }}">
+        <p class="note">
+          {%- if gmail_password_source == 'keychain' %}Stored in the macOS Keychain.
+          {%- elif gmail_password_source == 'env' %}Taken from READER_GMAIL_APP_PASSWORD.
+          {%- else %}No App Password saved yet.{% endif %}
+        </p>
+      </div>
+      {% if gmail_message %}<p class="{{ 'error' if gmail_error else 'note' }}">{{ gmail_message }}</p>{% endif %}
+
+      <div class="form-actions">
+        <button class="btn" type="button" hx-post="/settings/gmail/test" hx-include="#gmail-form"
+          hx-target="#gmail-test" hx-swap="innerHTML" hx-disabled-elt="this">Test connection</button>
+        {% if saved == 'gmail' %}<span class="saved">Saved</span>{% endif %}
+        <button class="btn" type="submit">Save</button>
+      </div>
+      <div id="gmail-test"></div>
+    </form>
+  </section>
 </div>
 {% endblock %}

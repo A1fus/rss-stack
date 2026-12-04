@@ -34,6 +34,7 @@ class Source(SQLModel, table=True):
 
     # Email (milestone 2)
     sender_key: str | None = Field(default=None, unique=True)
+    list_unsubscribe: str | None = None
 
     last_fetched_at: datetime | None = None
     last_error: str | None = None
@@ -45,6 +46,14 @@ class AppSetting(SQLModel, table=True):
 
     key: str = Field(primary_key=True)
     value: str = ""
+
+
+class MailSyncState(SQLModel, table=True):
+    """Where the last sync of a mailbox got to. Only UIDs above last_uid are fetched next time."""
+
+    mailbox: str = Field(primary_key=True)
+    uidvalidity: int
+    last_uid: int = 0
 
 
 class Item(SQLModel, table=True):

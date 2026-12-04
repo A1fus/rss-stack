@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Gmail newsletter intake:
+  - Settings page for the Gmail address and App Password, with "Test connection". The App Password is kept in the macOS Keychain, with `READER_GMAIL_ADDRESS` and `READER_GMAIL_APP_PASSWORD` as a fallback
+  - Refresh fetches new mail from Gmail's INBOX and Spam folders. The first sync covers the last 30 days
+  - Each newsletter becomes a source, grouped by its `List-Id` (or sender address)
+  - New senders wait in a "New senders" queue until approved. They can be muted and unmuted later
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

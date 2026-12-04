@@ -19,6 +19,7 @@ from app.services.app_settings import NEW_FEEDS_START_READ, get_bool
 class RefreshSummary:
     sources_checked: int = 0
     new_items: int = 0
+    new_senders: int = 0  # email senders seen for the first time (milestone 2)
     failures: list[tuple[str, str]] = field(default_factory=list)
 
 

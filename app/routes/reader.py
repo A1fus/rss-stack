@@ -9,6 +9,7 @@ from app.db import get_session
 from app.ingest.rss import make_client
 from app.models import Item, Source
 from app.services.app_settings import get_default_view
+from app.services.mail import refresh_mail
 from app.services.refresh import refresh_all
 from app.web import query_items, sidebar_context, templates
 
@@ -62,7 +63,7 @@ def index(
         "selected_source": session.get(Source, selected.source_id) if selected else None,
         # Full page loads and browser reloads refresh every feed. htmx-boosted navigation
         # (clicking a feed or filter) also sends HX-Request, so it does not.
-        "refresh_on_load": not request.headers.get("HX-Request") and bool(sidebar_ctx["sources"]),
+        "refresh_on_load": not request.headers.get("HX-Request") and bool(sidebar_ctx["feeds"]),
     }
     return templates.TemplateResponse(request, "index.html", ctx)
 
@@ -108,9 +109,16 @@ def read_item(request: Request, item_id: int, session: Session = Depends(get_ses
 
 
 @router.post("/refresh", response_class=HTMLResponse)
-async def refresh(request: Request, session: Session = Depends(get_session)):
+async def refresh(
+    request: Request,
+    # The Refresh button checks Gmail too. Page-load refreshes pass mail=0 to stay fast.
+    mail: bool = True,
+    session: Session = Depends(get_session),
+):
     async with make_client() as client:
         summary = await refresh_all(session, client)
+    if mail:
+        await refresh_mail(session, summary)
     resp = templates.TemplateResponse(request, "_refresh_status.html", {"summary": summary})
     resp.headers["HX-Trigger"] = "itemsChanged"
     return resp

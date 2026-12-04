@@ -1,0 +1,21 @@
+From: Weekly Digest <digest@news.example.com>
+To: you.reads@gmail.com
+Subject: Issue 12: Things we learned
+Date: Tue, 01 Dec 2026 09:00:00 +0000
+Message-ID: <issue-12@news.example.com>
+List-Id: Weekly Digest <digest.news.example.com>
+List-Unsubscribe: <https://news.example.com/unsub?u=1>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="BOUNDARY"
+
+--BOUNDARY
+Content-Type: text/plain; charset=utf-8
+
+Plain text version of issue 12.
+
+--BOUNDARY
+Content-Type: text/html; charset=utf-8
+
+<html><body><h1>Issue 12</h1><p>HTML version.</p><script>alert(1)</script><img src="https://track.example.com/open.gif" width="1" height="1"></body></html>
+
+--BOUNDARY--

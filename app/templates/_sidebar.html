@@ -18,7 +18,7 @@
 
   <h3 class="nav-title">Feeds</h3>
   <ul class="source-list">
-    {% for s in sources %}
+    {% for s in feeds %}
     <li>
       <a href="/?source_id={{ s.id }}" hx-boost="true" class="nav-link{% if source_id == s.id %} active{% endif %}" title="{{ s.feed_url }}">
         <span class="name">{{ s.title or (s.feed_url | host) }}</span>
@@ -30,6 +30,28 @@
     <li class="empty-note">No feeds yet. Add one below.</li>
     {% endfor %}
   </ul>
+
+  {% if newsletters or pending_count %}
+  <h3 class="nav-title">Newsletters</h3>
+  <ul class="source-list">
+    {% for s in newsletters %}
+    <li>
+      <a href="/?source_id={{ s.id }}" hx-boost="true" class="nav-link{% if source_id == s.id %} active{% endif %}" title="{{ s.title }}">
+        <span class="name">{{ s.title }}</span>
+        <span class="count">{{ unread_counts.get(s.id) or '' }}</span>
+      </a>
+    </li>
+    {% endfor %}
+    {% if pending_count %}
+    <li>
+      <a href="/senders" hx-boost="true" class="nav-link">
+        <span class="name">New senders</span>
+        <span class="count">{{ pending_count }}</span>
+      </a>
+    </li>
+    {% endif %}
+  </ul>
+  {% endif %}
 
   <form class="add-form" hx-post="/sources" hx-target="#add-result" hx-swap="innerHTML" hx-disabled-elt="find button">
     <input name="url" type="text" placeholder="Website or feed URL" required autocomplete="off" spellcheck="false">

@@ -8,6 +8,6 @@
 </div>
 <div id="toast" class="toast" aria-live="polite"></div>
 {% if refresh_on_load %}
-<div hx-post="/refresh" hx-trigger="load" hx-target="#toast" hx-swap="innerHTML" hidden></div>
+<div hx-post="/refresh?mail=0" hx-trigger="load" hx-target="#toast" hx-swap="innerHTML" hidden></div>
 {% endif %}
 {% endblock %}
