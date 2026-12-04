@@ -1,6 +1,6 @@
 [project]
 name = "rss-stack"
-version = "0.1.0"
+version = "0.2.0"
 description = "Unified local reader for RSS feeds and email newsletters"
 requires-python = ">=3.12"
 dependencies = [

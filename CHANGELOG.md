@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 - Loading or reloading the page refreshes all feeds
 
@@ -25,5 +27,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial release of a functional RSS/Atom reader (milestone 1)
 - A "mark all as read" button and setting
 
-[Unreleased]: https://github.com/A1fus/rss-stack/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/A1fus/rss-stack/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/A1fus/rss-stack/releases/tag/v0.2.0
 [0.1.0]: https://github.com/A1fus/rss-stack/releases/tag/v0.1.0

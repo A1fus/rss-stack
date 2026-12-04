@@ -1,4 +1,4 @@
-kj# Contributing
+# Contributing
 
 This document covers how to set up the project, how to make changes, and how releases are made.
 
@@ -16,7 +16,7 @@ The steps are:
    git switch main && git pull --ff-only && git status
    ```
 
-2. **Choose the next version** using the table above, and preview the bump:
+2. **Choose the next version**:
    ```sh
    uv version --bump patch --dry-run   # or minor / major
    ```
