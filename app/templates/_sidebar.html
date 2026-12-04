@@ -11,7 +11,7 @@
   </div>
 
   <nav class="nav">
-    <a href="/" class="nav-link{% if not source_id %} active{% endif %}">
+    <a href="/" hx-boost="true" class="nav-link{% if not source_id %} active{% endif %}">
       <span class="name">All items</span>
     </a>
   </nav>
@@ -20,7 +20,7 @@
   <ul class="source-list">
     {% for s in sources %}
     <li>
-      <a href="/?source_id={{ s.id }}" class="nav-link{% if source_id == s.id %} active{% endif %}" title="{{ s.feed_url }}">
+      <a href="/?source_id={{ s.id }}" hx-boost="true" class="nav-link{% if source_id == s.id %} active{% endif %}" title="{{ s.feed_url }}">
         <span class="name">{{ s.title or (s.feed_url | host) }}</span>
         {% if s.last_error %}<span class="err" title="{{ s.last_error }}">!</span>{% endif %}
         <span class="count">{{ unread_counts.get(s.id) or '' }}</span>
@@ -38,7 +38,7 @@
   <div id="add-result"></div>
 
   <footer class="sidebar-foot">
-    <a href="/settings" class="icon-btn" aria-label="Settings" title="Settings">
+    <a href="/settings" hx-boost="true" class="icon-btn" aria-label="Settings" title="Settings">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
     </a>
   </footer>

@@ -37,3 +37,4 @@ Separate to the main `plan.md`, some ideas for improvements:
 - [ ] On-schedule updates
 - [ ] Add the ability to create custom groupings for feeds that have their own in-app feeds
 - [ ] Add a script to autogenerate the release from the changelog
+- [x] Make it so refreshing the page refreshes all feeds

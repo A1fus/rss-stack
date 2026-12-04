@@ -54,11 +54,15 @@ def index(
     selected = session.get(Item, item) if item else None
     if selected:
         _mark_read(session, selected)
+    sidebar_ctx = sidebar_context(session)
     ctx = {
-        **sidebar_context(session),
+        **sidebar_ctx,
         **_list_context(session, _view(session, view), source_id),
         "selected": selected,
         "selected_source": session.get(Source, selected.source_id) if selected else None,
+        # Full page loads and browser reloads refresh every feed. htmx-boosted navigation
+        # (clicking a feed or filter) also sends HX-Request, so it does not.
+        "refresh_on_load": not request.headers.get("HX-Request") and bool(sidebar_ctx["sources"]),
     }
     return templates.TemplateResponse(request, "index.html", ctx)
 

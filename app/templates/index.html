@@ -7,4 +7,7 @@
   <main id="reader" class="reader">{% include "_reader.html" %}</main>
 </div>
 <div id="toast" class="toast" aria-live="polite"></div>
+{% if refresh_on_load %}
+<div hx-post="/refresh" hx-trigger="load" hx-target="#toast" hx-swap="innerHTML" hidden></div>
+{% endif %}
 {% endblock %}

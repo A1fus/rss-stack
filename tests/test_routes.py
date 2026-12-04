@@ -96,3 +96,33 @@ def test_htmx_swaps_do_not_inherit_container_outerhtml(client, engine):
     assert row["hx-target"] == "#reader" and row["hx-swap"] == "innerHTML"
     assert soup.select_one('[hx-post="/refresh"]')["hx-swap"] == "innerHTML"
     assert soup.select_one('form[hx-post="/sources"]')["hx-swap"] == "innerHTML"
+
+
+def test_page_load_triggers_refresh_but_boosted_navigation_does_not(client, engine):
+    """A full page load refreshes all feeds; htmx-boosted navigation (HX-Request) does not."""
+    assert 'hx-trigger="load"' not in client.get("/").text  # no feeds yet, nothing to refresh
+
+    with Session(engine) as s:
+        s.add(Source(feed_url=FEED, title="X"))
+        s.commit()
+
+    assert 'hx-post="/refresh" hx-trigger="load"' in client.get("/").text
+    assert 'hx-trigger="load"' not in client.get("/", headers={"HX-Request": "true"}).text
+
+
+def test_in_app_navigation_is_boosted(client, engine):
+    """Feed links and the Unread/All toggles must swap in place, not reload the page,
+    otherwise every click would count as a full page load and refresh all feeds."""
+    from bs4 import BeautifulSoup
+
+    with Session(engine) as s:
+        s.add(Source(feed_url=FEED, title="X"))
+        s.commit()
+        sid = s.exec(select(Source)).one().id
+
+    soup = BeautifulSoup(client.get("/").text, "html.parser")
+    assert soup.select_one(f'a[href="/?source_id={sid}"]')["hx-boost"] == "true"
+    assert soup.select_one('a[href="/"].nav-link')["hx-boost"] == "true"
+    assert soup.select_one('a[href="/settings"]')["hx-boost"] == "true"
+    assert soup.select_one('a[href^="/?view=unread"]')["hx-boost"] == "true"
+    assert soup.select_one('a[href^="/?view=all"]')["hx-boost"] == "true"

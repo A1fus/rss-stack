@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Loading or reloading the page refreshes all feeds
+
 ### Fixed
 - Converted spelling to British English across the code and documentation
 
