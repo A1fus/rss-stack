@@ -1,5 +1,6 @@
 import pytest
 import respx
+from bs4 import BeautifulSoup, Tag
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
@@ -21,6 +22,13 @@ def client(engine):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+def _one(soup: BeautifulSoup, selector: str) -> Tag:
+    """Return the single element matching ``selector``, failing the test if absent."""
+    el = soup.select_one(selector)
+    assert isinstance(el, Tag), f"no element matches {selector!r}"
+    return el
 
 
 def test_empty_index(client):
@@ -46,7 +54,8 @@ def test_add_feed_then_read(client, engine):
     assert r.status_code == 200 and "Hello" in r.text
     assert r.headers.get("HX-Trigger") == "countsChanged"
     with Session(engine) as s:
-        assert s.get(Item, item.id).is_read
+        read_item = s.get(Item, item.id)
+        assert read_item is not None and read_item.is_read
 
     unread = client.get("/items?view=unread")
     assert "First post" in unread.text and "Second post" not in unread.text
@@ -65,9 +74,10 @@ def test_delete_source(client, engine):
         src = Source(feed_url=FEED, title="X")
         s.add(src)
         s.commit()
-        s.add(Item(source_id=src.id, external_id="a", title="t"))
-        s.commit()
         sid = src.id
+        assert sid is not None
+        s.add(Item(source_id=sid, external_id="a", title="t"))
+        s.commit()
     r = client.post(f"/sources/{sid}/delete")
     assert r.status_code == 204
     with Session(engine) as s:
@@ -78,24 +88,24 @@ def test_delete_source(client, engine):
 def test_htmx_swaps_do_not_inherit_container_outerhtml(client, engine):
     """Regression: rows/buttons inherited hx-swap="outerHTML" from their pane and
     destroyed their targets (#reader, #toast, #add-result) on first use."""
-    from bs4 import BeautifulSoup
-
     with Session(engine) as s:
         src = Source(feed_url=FEED, title="X")
         s.add(src)
         s.commit()
-        s.add(Item(source_id=src.id, external_id="a", title="t"))
+        src_id = src.id
+        assert src_id is not None
+        s.add(Item(source_id=src_id, external_id="a", title="t"))
         s.commit()
 
     soup = BeautifulSoup(client.get("/").text, "html.parser")
     for pane_id in ("sidebar", "item-list"):
-        pane = soup.find(id=pane_id)
+        pane = _one(soup, f"#{pane_id}")
         assert pane["hx-swap"] == "outerHTML"
         assert pane["hx-disinherit"] == "*"
-    row = soup.select_one(".row")
+    row = _one(soup, ".row")
     assert row["hx-target"] == "#reader" and row["hx-swap"] == "innerHTML"
-    assert soup.select_one('[hx-post="/refresh"]')["hx-swap"] == "innerHTML"
-    assert soup.select_one('form[hx-post="/sources"]')["hx-swap"] == "innerHTML"
+    assert _one(soup, '[hx-post="/refresh"]')["hx-swap"] == "innerHTML"
+    assert _one(soup, 'form[hx-post="/sources"]')["hx-swap"] == "innerHTML"
 
 
 def test_page_load_triggers_refresh_but_boosted_navigation_does_not(client, engine):
@@ -113,16 +123,14 @@ def test_page_load_triggers_refresh_but_boosted_navigation_does_not(client, engi
 def test_in_app_navigation_is_boosted(client, engine):
     """Feed links and the Unread/All toggles must swap in place, not reload the page,
     otherwise every click would count as a full page load and refresh all feeds."""
-    from bs4 import BeautifulSoup
-
     with Session(engine) as s:
         s.add(Source(feed_url=FEED, title="X"))
         s.commit()
         sid = s.exec(select(Source)).one().id
 
     soup = BeautifulSoup(client.get("/").text, "html.parser")
-    assert soup.select_one(f'a[href="/?source_id={sid}"]')["hx-boost"] == "true"
-    assert soup.select_one('a[href="/"].nav-link')["hx-boost"] == "true"
-    assert soup.select_one('a[href="/settings"]')["hx-boost"] == "true"
-    assert soup.select_one('a[href^="/?view=unread"]')["hx-boost"] == "true"
-    assert soup.select_one('a[href^="/?view=all"]')["hx-boost"] == "true"
+    assert _one(soup, f'a[href="/?source_id={sid}"]')["hx-boost"] == "true"
+    assert _one(soup, 'a[href="/"].nav-link')["hx-boost"] == "true"
+    assert _one(soup, 'a[href="/settings"]')["hx-boost"] == "true"
+    assert _one(soup, 'a[href^="/?view=unread"]')["hx-boost"] == "true"
+    assert _one(soup, 'a[href^="/?view=all"]')["hx-boost"] == "true"
