@@ -62,12 +62,13 @@ async def discover_feeds(client: httpx.AsyncClient, url: str) -> list[Discovered
     soup = BeautifulSoup(resp.text, "html.parser")
     for link in soup.find_all("link", href=True):
         rels = [r.lower() for r in (link.get("rel") or [])]
-        ltype = (link.get("type") or "").lower()
+        ltype = str(link.get("type") or "").lower()
         if "alternate" in rels and ltype in FEED_TYPES:
-            href = urljoin(final_url, link["href"])
+            href = urljoin(final_url, str(link["href"]))
             if href not in seen:
                 seen.add(href)
-                found.append(DiscoveredFeed(url=href, title=link.get("title")))
+                title = link.get("title")
+                found.append(DiscoveredFeed(url=href, title=str(title) if title else None))
     if found:
         return found
 

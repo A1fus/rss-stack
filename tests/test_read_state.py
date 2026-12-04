@@ -87,6 +87,7 @@ def test_mark_source_read_only_touches_that_source(client, engine):
     with Session(engine) as s:
         a = add_source(s, FEED, "A")
         b = add_source(s, OTHER, "B")
+        assert a.id is not None and b.id is not None
         s.add(Item(source_id=a.id, external_id="1", title="a1"))
         s.add(Item(source_id=a.id, external_id="2", title="a2", is_read=True))
         s.add(Item(source_id=b.id, external_id="3", title="b1"))
@@ -141,6 +142,7 @@ def test_sidebar_links_to_settings(client):
 def _seed_feed_with_one_read(engine):
     with Session(engine) as s:
         src = add_source(s, FEED, "A")
+        assert src.id is not None
         s.add(Item(source_id=src.id, external_id="u", title="Fresh post"))
         s.add(Item(source_id=src.id, external_id="r", title="Seen post", is_read=True))
         s.commit()
@@ -151,6 +153,7 @@ def _seg_on(html):
     from bs4 import BeautifulSoup
 
     seg = BeautifulSoup(html, "html.parser").select_one(".seg")
+    assert seg is not None
     links = [a.get_text(strip=True) for a in seg.find_all("a")]
     on = [a.get_text(strip=True) for a in seg.find_all("a", class_="on")]
     return links, on
@@ -204,4 +207,6 @@ def test_sidebar_has_no_unread_link_and_gear_is_in_footer(client, engine):
     foot = soup.select_one("aside.sidebar > footer.sidebar-foot")
     assert foot is not None and foot.select_one('a[href="/settings"][aria-label="Settings"] svg')
     feed_link = soup.select_one(".source-list a.nav-link")
-    assert feed_link["href"].startswith("/?source_id=") and "view=" not in feed_link["href"]
+    assert feed_link is not None
+    href = str(feed_link["href"])
+    assert href.startswith("/?source_id=") and "view=" not in href

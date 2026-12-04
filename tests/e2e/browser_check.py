@@ -6,6 +6,9 @@
 
 import sys
 
+# Playwright is supplied per-run via `uv run --no-project --with playwright`, so it is
+# deliberately not a project dependency and pyright should not expect it in .venv.
+# pyright: reportMissingImports=false
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"

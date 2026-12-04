@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 import httpx
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.config import settings
 from app.ingest.base import FetchResult, NormalisedItem
@@ -26,6 +26,7 @@ def store_items(session: Session, source: Source, items: list[NormalisedItem]) -
     """Insert items not already stored for this source. Returns count inserted."""
     if not items:
         return 0
+    assert source.id is not None, "sources must be persisted before storing items"
     # A feed with nothing stored yet is being loaded for the first time.
     initial = session.exec(select(Item.id).where(Item.source_id == source.id).limit(1)).first() is None
     start_read = initial and get_bool(session, NEW_FEEDS_START_READ)
@@ -33,7 +34,7 @@ def store_items(session: Session, source: Source, items: list[NormalisedItem]) -
     existing = set(
         session.exec(
             select(Item.external_id).where(
-                Item.source_id == source.id, Item.external_id.in_(ids)
+                Item.source_id == source.id, col(Item.external_id).in_(ids)
             )
         ).all()
     )
@@ -60,6 +61,12 @@ def store_items(session: Session, source: Source, items: list[NormalisedItem]) -
     return added
 
 
+def _feed_url(source: Source) -> str:
+    if not source.feed_url:
+        raise ValueError(f"source {source.id} has no feed URL")
+    return source.feed_url
+
+
 def apply_result(
     session: Session,
     source: Source,
@@ -73,6 +80,7 @@ def apply_result(
         session.add(source)
         return 0
 
+    assert result is not None, "a fetch must produce either a result or an error"
     source.last_error = None
     if result.not_modified:
         session.add(source)
@@ -99,7 +107,7 @@ async def refresh_source(
     fallback_title: str | None = None,
 ) -> int:
     try:
-        result, error = await fetch_feed(client, source.feed_url, source.etag, source.last_modified), None
+        result, error = await fetch_feed(client, _feed_url(source), source.etag, source.last_modified), None
     except Exception as exc:  # noqa: BLE001 - per-source failures must not abort refresh
         result, error = None, exc
     added = apply_result(session, source, result, error, fallback_title)
@@ -121,7 +129,7 @@ async def refresh_all(session: Session, client: httpx.AsyncClient) -> RefreshSum
     async def fetch_one(src: Source):
         async with sem:
             try:
-                return src, await fetch_feed(client, src.feed_url, src.etag, src.last_modified), None
+                return src, await fetch_feed(client, _feed_url(src), src.etag, src.last_modified), None
             except Exception as exc:  # noqa: BLE001
                 return src, None, exc
 
@@ -131,7 +139,7 @@ async def refresh_all(session: Session, client: httpx.AsyncClient) -> RefreshSum
     for src, result, error in results:
         summary.new_items += apply_result(session, src, result, error)
         if error is not None:
-            summary.failures.append((src.title or src.feed_url, src.last_error))
+            summary.failures.append((src.title or src.feed_url or "", src.last_error or ""))
     session.commit()
     return summary
 

@@ -1,7 +1,7 @@
 import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
-from sqlmodel import Session, delete, select, update
+from sqlmodel import Session, col, delete, select, update
 
 from app.db import get_session
 from app.ingest.discovery import DiscoveredFeed, discover_feeds, normalise_url
@@ -73,7 +73,7 @@ def mark_source_read(source_id: int, session: Session = Depends(get_session)):
     if not session.get(Source, source_id):
         raise HTTPException(404, "Source not found")
     session.exec(
-        update(Item).where(Item.source_id == source_id, Item.is_read == False).values(is_read=True)  # noqa: E712
+        update(Item).where(col(Item.source_id) == source_id, col(Item.is_read) == False).values(is_read=True)  # noqa: E712
     )
     session.commit()
     return Response(status_code=204, headers={"HX-Trigger": "countsChanged, itemsChanged"})
@@ -84,7 +84,7 @@ def delete_source(source_id: int, session: Session = Depends(get_session)):
     source = session.get(Source, source_id)
     if not source:
         raise HTTPException(404, "Source not found")
-    session.exec(delete(Item).where(Item.source_id == source_id))
+    session.exec(delete(Item).where(col(Item.source_id) == source_id))
     session.delete(source)
     session.commit()
     return _redirect("/")

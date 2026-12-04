@@ -11,11 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - Converted spelling to British English across the code and documentation
+- Fixed typing errors across the codebase
 
 ### Misc.
 - Tidied up the README
 - Added a changelog
 - Added a contributing guide
+- Added type checking as a `pre-commit` check
 
 ## [0.1.0] - 2026-12-03
 

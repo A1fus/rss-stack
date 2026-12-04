@@ -6,7 +6,7 @@ from urllib.parse import urlencode, urlparse
 
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.config import settings
 from app.models import Item, Source, SourceStatus, utcnow
@@ -46,7 +46,7 @@ templates.env.filters["localtime"] = localtime
 
 
 def view_qs(view: str, source_id: int | None, **extra) -> str:
-    params = {"view": view}
+    params: dict[str, object] = {"view": view}
     if source_id:
         params["source_id"] = source_id
     params.update({k: v for k, v in extra.items() if v is not None})
@@ -64,7 +64,7 @@ def sidebar_context(session: Session) -> dict:
         session.exec(
             select(Item.source_id, func.count())
             .where(Item.is_read == False)  # noqa: E712
-            .group_by(Item.source_id)
+            .group_by(col(Item.source_id))
         ).all()
     )
     return {"sources": sources, "unread_counts": counts}
@@ -79,7 +79,7 @@ def query_items(
     if view == "unread":
         stmt = stmt.where(Item.is_read == False)  # noqa: E712
     stmt = (
-        stmt.order_by(Item.published_at.desc(), Item.id.desc())
+        stmt.order_by(col(Item.published_at).desc(), col(Item.id).desc())
         .offset(offset)
         .limit(settings.page_size + 1)
     )
