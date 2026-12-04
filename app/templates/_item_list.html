@@ -5,7 +5,15 @@
          hx-disinherit="*">
   <header class="list-head">
     <div class="list-title">
-      <h2>{% if current_source %}{{ current_source.title }}{% elif view == 'unread' %}Unread{% else %}All items{% endif %}</h2>
+      <div class="list-title-row">
+        <h2>{% if current_source %}{{ current_source.title }}{% elif view == 'unread' %}Unread{% else %}All items{% endif %}</h2>
+        {% if current_source %}
+        <button class="btn subtle"
+                hx-post="/sources/{{ current_source.id }}/rename"
+                hx-prompt="Rename this feed to:"
+                hx-disabled-elt="this">Rename</button>
+        {% endif %}
+      </div>
       {% if current_source %}
       <div class="meta">
         {% if current_source.site_url %}<a href="{{ current_source.site_url }}" target="_blank" rel="noopener noreferrer">{{ current_source.site_url | host }}</a>{% endif %}

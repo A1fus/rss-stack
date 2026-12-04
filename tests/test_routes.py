@@ -69,6 +69,48 @@ def test_add_feed_no_feed_found(client):
     assert "No feed found" in r.text
 
 
+def test_rename_source(client, engine):
+    with Session(engine) as s:
+        src = Source(feed_url=FEED, title="Old name")
+        s.add(src)
+        s.commit()
+        sid = src.id
+    r = client.post(f"/sources/{sid}/rename", headers={"HX-Prompt": "  New name  "})
+    assert r.status_code == 204
+    assert "itemsChanged" in r.headers["HX-Trigger"]
+    with Session(engine) as s:
+        src = s.get(Source, sid)
+        assert src is not None and src.title == "New name"
+
+
+def test_rename_source_rejects_blank_name(client, engine):
+    with Session(engine) as s:
+        src = Source(feed_url=FEED, title="Keep me")
+        s.add(src)
+        s.commit()
+        sid = src.id
+    assert client.post(f"/sources/{sid}/rename", headers={"HX-Prompt": "   "}).status_code == 400
+    assert client.post(f"/sources/{sid}/rename").status_code == 400
+    with Session(engine) as s:
+        src = s.get(Source, sid)
+        assert src is not None and src.title == "Keep me"
+
+
+def test_rename_missing_source(client):
+    assert client.post("/sources/999/rename", headers={"HX-Prompt": "X"}).status_code == 404
+
+
+def test_rename_shows_in_list_header(client, engine):
+    with Session(engine) as s:
+        src = Source(feed_url=FEED, title="Before")
+        s.add(src)
+        s.commit()
+        sid = src.id
+    client.post(f"/sources/{sid}/rename", headers={"HX-Prompt": "After"})
+    body = client.get(f"/items?source_id={sid}").text
+    assert "After" in body and "Before" not in body
+
+
 def test_delete_source(client, engine):
     with Session(engine) as s:
         src = Source(feed_url=FEED, title="X")

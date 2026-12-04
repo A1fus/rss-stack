@@ -43,7 +43,7 @@ app/
 ## TODO
 Separate to the main `plan.md`, some ideas for improvements:
 - [ ] Come up with a better name
-- [ ] Ability to rename feeds
+- [x] Ability to rename feeds
 - [ ] Pull favicons from feeds
 - [ ] Convert a page without a native feed to a feed-like object and pull that in
 - [ ] On-schedule updates

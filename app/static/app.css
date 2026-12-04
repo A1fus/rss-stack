@@ -71,6 +71,9 @@ a { color: var(--accent); }
 .list { background: var(--pane); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
 .list-head { position: sticky; top: 0; z-index: 1; background: var(--pane); border-bottom: 1px solid var(--border); padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 8px; }
 .list-head h2 { margin: 0; font-size: 17px; }
+.list-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.list-title-row h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-title-row .btn { flex-shrink: 0; }
 .list-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 12px; }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
