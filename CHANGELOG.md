@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Each newsletter becomes a source, grouped by its `List-Id` (or sender address)
   - New senders wait in a "New senders" queue until approved. They can be muted and unmuted later
 - Rename a feed or newsletter from its list header. The name is kept across refreshes
+- Scroll articles with `<j>` , `<k>` and arrowkeys
 
 ## [0.2.0] - 2026-12-04
 

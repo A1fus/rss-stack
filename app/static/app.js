@@ -6,6 +6,28 @@ document.addEventListener("click", (e) => {
   row.classList.add("selected", "read");
 });
 
+// Keyboard scrolling for the article pane: ↑/k and ↓/j.
+const SCROLL_STEP = 80;
+const SCROLL_KEYS = {
+  ArrowDown: 1, j: 1,
+  ArrowUp: -1, k: -1,
+};
+const SCROLL_CODES = { KeyJ: 1, KeyK: -1 };
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  // Caps Lock turns "j" into "J", and some layouts report a different key value,
+  // so fall back to the physical key code.
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const dir = SCROLL_KEYS[key] ?? SCROLL_CODES[e.code];
+  if (!dir || (e.shiftKey && key.startsWith("Arrow"))) return; // Shift+arrow selects text
+  const t = e.target;
+  if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  const reader = document.getElementById("reader");
+  if (!reader) return;
+  e.preventDefault();
+  reader.scrollBy({ top: dir * SCROLL_STEP, behavior: "smooth" });
+});
+
 let toastTimer;
 document.addEventListener("htmx:afterSwap", (e) => {
   const target = e.detail.target;
