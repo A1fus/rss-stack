@@ -9,8 +9,8 @@
         <h2>{% if current_source %}{{ current_source.title }}{% elif view == 'unread' %}Unread{% else %}All items{% endif %}</h2>
         {% if current_source %}
         <button class="btn subtle"
-                hx-post="/sources/{{ current_source.id }}/rename"
-                hx-prompt="Rename this feed to:"
+                data-rename-url="/sources/{{ current_source.id }}/rename"
+                data-rename-name="{{ current_source.title }}"
                 hx-disabled-elt="this">Rename</button>
         {% endif %}
       </div>

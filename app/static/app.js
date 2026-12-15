@@ -6,6 +6,21 @@ document.addEventListener("click", (e) => {
   row.classList.add("selected", "read");
 });
 
+// Rename a feed. htmx's hx-prompt can't pre-fill its dialog, so we ask with
+// window.prompt ourselves, using the current name as the default, and send the
+// answer in the HX-Prompt header that the server reads.
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-rename-url]");
+  if (!btn) return;
+  const name = window.prompt("Rename this feed to:", btn.dataset.renameName ?? "");
+  if (name === null) return; // Cancelled
+  htmx.ajax("POST", btn.dataset.renameUrl, {
+    source: btn,
+    swap: "none",
+    headers: { "HX-Prompt": name },
+  });
+});
+
 // Keyboard scrolling for the article pane: ↑/k and ↓/j.
 const SCROLL_STEP = 80;
 const SCROLL_KEYS = {

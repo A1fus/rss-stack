@@ -111,6 +111,17 @@ def test_rename_shows_in_list_header(client, engine):
     assert "After" in body and "Before" not in body
 
 
+def test_rename_button_prefills_current_name(client, engine):
+    with Session(engine) as s:
+        src = Source(feed_url=FEED, title="Current & name")
+        s.add(src)
+        s.commit()
+        sid = src.id
+    body = client.get(f"/items?source_id={sid}").text
+    assert 'data-rename-name="Current &amp; name"' in body
+    assert f'data-rename-url="/sources/{sid}/rename"' in body
+
+
 def test_delete_source(client, engine):
     with Session(engine) as s:
         src = Source(feed_url=FEED, title="X")

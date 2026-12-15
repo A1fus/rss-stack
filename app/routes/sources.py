@@ -85,7 +85,7 @@ def rename_source(
     hx_prompt: str | None = Header(None, alias="HX-Prompt"),
     session: Session = Depends(get_session),
 ):
-    """Set a feed's display name. htmx sends the name from its hx-prompt dialog in HX-Prompt."""
+    """Set a feed's display name. The rename dialog in app.js sends the name in HX-Prompt."""
     source = session.get(Source, source_id)
     if not source:
         raise HTTPException(404, "Source not found")
