@@ -190,3 +190,41 @@ def test_keychain_failure_saves_nothing_and_says_so(client, engine, monkeypatch,
     assert r.status_code == 200 and "save the App Password to the Keychain" in r.text
     with Session(engine) as s:
         assert s.get(AppSetting, credentials.GMAIL_ADDRESS_KEY) is None
+
+
+# --- Rendering ----------------------------------------------------------------------------
+
+
+def test_newsletter_renders_in_a_sandboxed_iframe(client, engine):
+    sid = _sender(engine, SourceStatus.active)
+    with Session(engine) as s:
+        item = s.exec(select(Item).where(Item.source_id == sid)).one()
+        item.content_html = '<style>p { color: red }</style><p class="x">Hi &amp; bye</p>'
+        s.add(item)
+        s.commit()
+        item_id = item.id
+
+    html = client.get(f"/items/{item_id}").text
+
+    assert '<iframe class="email-frame"' in html
+    assert 'sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"' in html
+    assert "allow-scripts" not in html
+    # The newsletter only appears escaped inside srcdoc, never as live markup in the app page.
+    assert "<style>p" not in html
+    assert "&lt;p class=&#34;x&#34;&gt;Hi &amp;amp; bye&lt;/p&gt;" in html
+
+
+def test_feed_items_still_render_inline(client, engine):
+    with Session(engine) as s:
+        src = Source(kind=SourceKind.rss, feed_url="https://example.com/feed", title="Blog")
+        s.add(src)
+        s.commit()
+        assert src.id is not None
+        item = Item(source_id=src.id, external_id="1", title="Post", content_html="<p>Inline</p>")
+        s.add(item)
+        s.commit()
+        item_id = item.id
+
+    html = client.get(f"/items/{item_id}").text
+    assert '<div class="content"><p>Inline</p></div>' in html
+    assert "<iframe" not in html

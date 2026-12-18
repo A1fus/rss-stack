@@ -40,7 +40,27 @@ def host(url: str | None) -> str:
     return urlparse(url or "").netloc.removeprefix("www.")
 
 
+# The document a newsletter is shown in, inside a sandboxed iframe. Newsletters are designed for a
+# white background, so the frame stays light in dark mode.
+_EMAIL_DOC = """<!doctype html><html><head><meta charset="utf-8"><base target="_blank">
+<style>
+html {{ background: #fff; color: #1f1f1d; color-scheme: light; }}
+body {{ margin: 0; padding: 16px; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }}
+img {{ max-width: 100%; height: auto; }}
+pre {{ white-space: pre-wrap; }}
+</style></head><body>{content}</body></html>"""
+
+
+def email_doc(content_html: str) -> str:
+    """Wrap sanitised newsletter HTML in a full document for an iframe's srcdoc.
+
+    The result is plain text, so autoescaping makes it safe inside the attribute.
+    """
+    return _EMAIL_DOC.format(content=content_html)
+
+
 templates.env.filters["reltime"] = reltime
+templates.env.filters["email_doc"] = email_doc
 templates.env.filters["host"] = host
 templates.env.filters["localtime"] = localtime
 

@@ -9,7 +9,16 @@
       {% if selected.url %}<a href="{{ selected.url }}" target="_blank" rel="noopener noreferrer">Open original ↗</a>{% endif %}
     </div>
   </header>
+  {% if selected_source.kind == 'email' %}
+  {# Newsletters bring their own layout and CSS. The sandbox keeps it, and any scripts, away from
+     the app. allow-same-origin (without allow-scripts) lets app.js size the frame to its content. #}
+  <iframe class="email-frame" title="Newsletter: {{ selected.title }}"
+          sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          referrerpolicy="no-referrer"
+          srcdoc="{{ selected.content_html | email_doc }}"></iframe>
+  {% else %}
   <div class="content">{{ selected.content_html | safe }}</div>
+  {% endif %}
 </article>
 {% else %}
 <div class="placeholder">Select an item to read it.</div>

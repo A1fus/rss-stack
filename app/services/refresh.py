@@ -10,7 +10,7 @@ from sqlmodel import Session, col, select
 from app.config import settings
 from app.ingest.base import FetchResult, NormalisedItem
 from app.ingest.rss import fetch_feed
-from app.ingest.sanitise import html_to_text, sanitise_html
+from app.ingest.sanitise import html_to_text, sanitise_email_html, sanitise_html
 from app.models import Item, Source, SourceKind, SourceStatus, utcnow
 from app.services.app_settings import NEW_FEEDS_START_READ, get_bool
 
@@ -39,12 +39,13 @@ def store_items(session: Session, source: Source, items: list[NormalisedItem]) -
             )
         ).all()
     )
+    sanitise = sanitise_email_html if source.kind == SourceKind.email else sanitise_html
     added = 0
     for it in items:
         if it.external_id in existing:
             continue
         existing.add(it.external_id)
-        clean = sanitise_html(it.content_html)
+        clean = sanitise(it.content_html)
         session.add(
             Item(
                 source_id=source.id,

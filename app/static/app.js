@@ -28,7 +28,7 @@ const SCROLL_KEYS = {
   ArrowUp: -1, k: -1,
 };
 const SCROLL_CODES = { KeyJ: 1, KeyK: -1 };
-document.addEventListener("keydown", (e) => {
+function scrollOnKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   // Caps Lock turns "j" into "J", and some layouts report a different key value,
   // so fall back to the physical key code.
@@ -41,7 +41,22 @@ document.addEventListener("keydown", (e) => {
   if (!reader) return;
   e.preventDefault();
   reader.scrollBy({ top: dir * SCROLL_STEP, behavior: "smooth" });
-});
+}
+document.addEventListener("keydown", scrollOnKey);
+
+// Newsletters render in a sandboxed iframe (see _reader.html). Grow it to fit its content so the
+// reader pane scrolls as one, and keep the scroll keys working after a click inside it.
+// "load" doesn't bubble, so listen in the capture phase to catch frames from htmx swaps too.
+document.addEventListener("load", (e) => {
+  const frame = e.target;
+  if (!(frame instanceof HTMLIFrameElement) || !frame.classList.contains("email-frame")) return;
+  const doc = frame.contentDocument;
+  if (!doc) return;
+  const fit = () => (frame.style.height = `${doc.documentElement.scrollHeight}px`);
+  fit();
+  new ResizeObserver(fit).observe(doc.documentElement); // late-loading images change the height
+  doc.addEventListener("keydown", scrollOnKey);
+}, true);
 
 let toastTimer;
 document.addEventListener("htmx:afterSwap", (e) => {
