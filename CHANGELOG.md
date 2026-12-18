@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - The name persists across sessions
   - Dialogue box is pre-filled with the feed's current name
 - Scroll articles with `<j>` , `<k>` and arrowkeys
+- Added a favicon
 
 ## [0.2.0] - 2026-12-04
 
